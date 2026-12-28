@@ -24,9 +24,9 @@ Then open <http://127.0.0.1:8000/examples/web/>.
 | `main.js`, `index.html` | the page |
 | `slow-load.test.mjs` | regression test in a headless Chromium: settings changed while the files are still loading |
 
-`worklet.js` contains the same code as the audio thread of the
-[online metronome](https://www.musicadept.com/en/tools/metronome/); only the comments
-differ. The page around it is much simpler than the one on the site.
+`worklet.js` is the same file that runs the audio thread of the
+[online metronome](https://www.musicadept.com/en/tools/metronome/). The page around it is
+much simpler than the one on the site.
 
 What to keep if you copy it: changing tempo or stopping fades out over 6 ms first, so
 there is no click. Messages are handled between two `process()` calls, so sounds and
