@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.wav binary
+*.gz binary
+bench/timer-baseline/data/*.json -diff linguist-generated

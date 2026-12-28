@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C lookahead scheduling</title>
+<!-- Copyright 2026 MusicAdept. SPDX-License-Identifier: Apache-2.0 -->
+<!-- C lookahead: a timer wakes every 25 ms and schedules the beats of the next 100 ms at exact times on the audio clock -->
+<button id="start">start</button>
+<script>
+const bpm = Number(new URLSearchParams(location.search).get('bpm')) || 120;
+const ctx = new AudioContext();
+
+function click(when) { // 30 ms of 1000 Hz
+  const osc = new OscillatorNode(ctx, { frequency: 1000 });
+  const gain = new GainNode(ctx, { gain: 0.5 });
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(when);
+  osc.stop((when ?? ctx.currentTime) + 0.03);
+}
+
+document.getElementById('start').onclick = async () => {
+  await ctx.resume();
+  const step = 60 / bpm;
+  let next = ctx.currentTime + 0.05;
+  const schedule = () => {
+    while (next < ctx.currentTime + 0.1) {
+      click(next);
+      next += step;
+    }
+  };
+  schedule();
+  setInterval(schedule, 25);
+};
+</script>

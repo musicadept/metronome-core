@@ -1,0 +1,8 @@
+/build/
+/wasm/metronome.wasm
+/wasm/consistency/out/
+/bench/*/out/
+/click.wav
+/metronome-core-beat-frames.tar.xz
+__pycache__/
+.DS_Store

@@ -1,0 +1,56 @@
+{
+ "file": "rec97.wav",
+ "rate": 44100,
+ "channels": 1,
+ "channel_used": 0,
+ "bpm": 97.0,
+ "clicks_per_beat": 1,
+ "analysed_s": 911.8940589569161,
+ "detected": 1457,
+ "missed": 0,
+ "off_grid_intervals": 0,
+ "expected_by_span": 1457,
+ "nominal_interval_samples": 27278.350515463917,
+ "mean_interval_samples": 27278.35051849203,
+ "jitter_interval_std_ms": 0.010815850917513161,
+ "jitter_interval_max_abs_ms": 0.015017782085565395,
+ "jitter_resid_std_ms": 0.00654232131983408,
+ "jitter_resid_max_abs_ms": 0.011387723677553016,
+ "jitter_resid_p2p_ms": 0.022741788787061935,
+ "interval_mean_ms": 618.5567010995925,
+ "interval_nominal_ms": 618.5567010309278,
+ "ppm_vs_nominal": 0.00011100786956319553,
+ "drift_vs_nominal_fit_ms": 9.997575063376672e-05,
+ "drift_vs_nominal_endpoints_ms": -0.007835906041182087,
+ "outlier_intervals": [],
+ "outlier_count": 0,
+ "outlier_limit_ms": 0.5,
+ "match_quality_min": 0.9987598078999641,
+ "threshold": 0.07427955865859985,
+ "noise": 0.00026869773864746094,
+ "peak": 0.2475985288619995,
+ "segments": [
+  {
+   "from_s": 5.592290366693538,
+   "clicks": 486,
+   "ppm": -0.0018140772217734025,
+   "mean_resid_ms": -2.7172979541280143e-05,
+   "resid_std_ms": 0.006540949394902889
+  },
+  {
+   "from_s": 306.21083887474884,
+   "clicks": 485,
+   "ppm": -0.0007070768415218254,
+   "mean_resid_ms": -4.290256502167006e-05,
+   "resid_std_ms": 0.006547054707962374
+  },
+  {
+   "from_s": 606.2108389634911,
+   "clicks": 484,
+   "ppm": -0.00100683761328213,
+   "mean_resid_ms": 7.157409357537805e-05,
+   "resid_std_ms": 0.006546858526830231
+  }
+ ],
+ "warnings": []
+}

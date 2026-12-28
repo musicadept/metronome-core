@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_bench:
+        description: Run the full offline benchmark (8 hours x 60 setups in both builds, 24 hours x 3)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  EMSDK_VERSION: 7.0.1
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build
+      - run: cmake --build build --config Release
+      - run: ctest -C Release --output-on-failure
+        working-directory: build
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: README example is the compiled one
+        run: python3 examples/render_wav/check_readme.py
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build
+        run: |
+          . "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          wasm/build.sh
+      - name: Compare with the stored native reference
+        run: node --test wasm/consistency/consistency.test.mjs
+      - name: Compare with a native reference made here
+        run: |
+          node wasm/consistency/gen-metronome-ref.mjs
+          METRONOME_REF_DIR="$PWD/wasm/consistency/out" node --test wasm/consistency/consistency.test.mjs
+      - name: Offline timing, 3 minutes per setup
+        run: HOURS=0.05 bench/offline/run.sh
+      - name: Browser example, settings changed while loading
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/playwright" playwright-core@1.58.2
+          node "$RUNNER_TEMP/playwright/node_modules/playwright-core/cli.js" install --with-deps chromium
+          PLAYWRIGHT="$RUNNER_TEMP/playwright/node_modules/playwright-core/index.mjs" node --test examples/web/slow-load.test.mjs
+
+  bench:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build
+        run: |
+          . "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          wasm/build.sh
+      - name: Run
+        run: bench/offline/run.sh
+      - name: Pack the frame lists
+        run: |
+          run=$(echo bench/offline/out/run-*)
+          mkdir release-asset
+          python3 bench/offline/pack.py "$run" release-asset/metronome-core-beat-frames.tar.xz "$RUNNER_TEMP/SHA256SUMS"
+          cmp "$RUNNER_TEMP/SHA256SUMS" bench/offline/results/SHA256SUMS
+          cp bench/offline/results/archive.sha256 release-asset/
+          # The frame lists must be the published ones (checked above). The .xz bytes also depend on the version of liblzma.
+          (cd release-asset && sha256sum -c archive.sha256) || echo "::warning::same frame lists, but the archive was compressed differently from the published one"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metronome-core-beat-frames
+          path: release-asset/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-results
+          path: bench/offline/out/run-*/*.tsv

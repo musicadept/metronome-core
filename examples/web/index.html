@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Copyright 2026 MusicAdept. SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metronome core in an AudioWorklet</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin: .6rem 0; }
+  button { font: inherit; padding: .4rem 1.4rem; margin: .6rem 0; }
+  #lights { display: flex; gap: .4rem; min-height: 1.4rem; margin: .8rem 0; }
+  #lights span { width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 1px solid #777; }
+  #lights .on { background: #d33; }
+</style>
+<h1>Metronome</h1>
+<label>Tempo (quarter notes per minute) <input id="bpm" type="number" min="30" max="300" value="97"></label>
+<label>Meter
+  <select id="meter"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option><option>7/8</option></select>
+</label>
+<label>Subdivision
+  <select id="subdivision">
+    <option value="none">none</option><option value="eighths">eighths</option>
+    <option value="triplets">triplets</option><option value="sixteenths">sixteenths</option>
+  </select>
+</label>
+<label><input id="accent" type="checkbox" checked> Accent the first beat</label>
+<button id="start" type="button" aria-pressed="false">Start</button>
+<div id="lights" aria-hidden="true"></div>
+<p>Beats played: <span id="count">0</span></p>
+<p id="status" role="status"></p>
+<script type="module" src="./main.js"></script>
+</html>
