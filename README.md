@@ -143,7 +143,9 @@ to five runs each; ranges are over the runs. The scheduling-ahead run looked
 100 ms ahead; other settings would give other results. A variant of it that
 also schedules the end of each click lost 1 to 3 of the 485 beats. Full
 conditions and the record of every beat are in
-[bench/timer-baseline/v2](./bench/timer-baseline/v2).
+[bench/timer-baseline/v2](./bench/timer-baseline/v2). The write-up, with
+charts and the code of each method, is
+[Common Web Metronome Implementations, Measured Beat by Beat](https://www.musicadept.com/en/learn/web-audio-metronome-timing/).
 
 **Played out loud and recorded back.** On a MacBook Pro we played the web
 metronome through the speakers at 97 BPM and recorded it with the built-in
