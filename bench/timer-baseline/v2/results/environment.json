@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-29T02:46:47.286Z",
+  "model": "Mac15,6",
+  "cpu": "Apple M3 Pro",
+  "cores": 12,
+  "memoryGiB": 36,
+  "os": "macOS 26.6.2 (25G83)",
+  "power": "AC Power",
+  "outputDevice": {
+    "transport": "coreaudio_device_type_builtin",
+    "sampleRate": 48000
+  },
+  "chrome": "Google Chrome 159.0.8154.113",
+  "node": "v22.23.5",
+  "python": "Python 3.13.13",
+  "config": {
+    "sampleRate": 48000,
+    "latencyHint": "interactive",
+    "click": {
+      "frequencyHz": 1000,
+      "milliseconds": 30,
+      "amplitude": 0.5
+    },
+    "detector": {
+      "threshold": 0.001,
+      "quietGapMs": 20
+    },
+    "settleMs": 2000,
+    "backgroundSettleMs": 15000,
+    "measuredSeconds": 300,
+    "extraSeconds": 3,
+    "busy": {
+      "minMs": 80,
+      "maxMs": 150,
+      "pauseMs": 1000
+    },
+    "audibleMarker": {
+      "peak": 0.002,
+      "milliseconds": 30
+    }
+  },
+  "chromeFlags": [
+    "--headless=new",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--use-mock-keychain",
+    "--password-store=basic",
+    "--disable-component-update",
+    "--window-size=1200,900",
+    "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+    "--remote-debugging-pipe",
+    "--enable-unsafe-extension-debugging"
+  ],
+  "sha256": {
+    "worklet.js": "02ce9cb8b7f470d1a7007136789913d5461d50d7a3689b00c8894ada92e715f7",
+    "metronome.wasm": "65a49bb83f75dba3ab05b526e11e68d7eb179b2041564b1474802c448a093577",
+    "config.mjs": "ce3485cb2a4da719ff7cbcdc0d79f5d818e865c559a958d52293e973d9cefc13",
+    "drive.mjs": "69009db75f9b123349adef5033a8ff5e65fd048a4650b448f2eb26c9186473a2",
+    "tap.js": "728d98fde9d190ca9431b230011770d935e9b91cad62ef26f5cff07736271260",
+    "pages/click.js": "ac18d1e5b83c01b1cf8a3b76b9367e730afb602aaa02badd3801cb858e86137d",
+    "pages/a-interval.html": "157f1ff7487d90ba934a362f1f085afe86e3cdf30ff5f98742f6ca7b3ff8fefa",
+    "pages/b-self-correcting.html": "209be0ff623b53fb5196967f538bbd7f2f43098df4ecd4811a4146bb57fa94bc",
+    "pages/c-lookahead.html": "f901eee2575335cc1a4b205341e4faf44be5e904baec4137dad1be8bf0a1cdd0",
+    "pages/d-engine.html": "29266607a4e8a0d9a829ae2a99e522e679ee6261a78c9c009745452805f532a0"
+  }
+}

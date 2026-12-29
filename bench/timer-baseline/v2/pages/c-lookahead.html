@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C lookahead scheduling</title>
+<!-- Copyright 2026 MusicAdept. SPDX-License-Identifier: Apache-2.0 -->
+<!-- C lookahead: a timer wakes every 25 ms and schedules the beats of the next 100 ms at exact times on the audio clock -->
+<button id="start">start</button>
+<script src="click.js"></script>
+<script>
+const bpm = Number(new URLSearchParams(location.search).get('bpm')) || 120;
+const ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
+const buffer = clickBuffer(ctx);
+// ?stop=1 also schedules the end of the click, as players built on an oscillator have to. A click whose end is already past
+// when it is scheduled makes no sound at all; without the stop() it sounds late instead.
+const withStop = new URLSearchParams(location.search).get('stop') === '1';
+
+function click(when) {
+  const source = new AudioBufferSourceNode(ctx, { buffer });
+  source.connect(ctx.destination);
+  source.start(when);
+  if (withStop) source.stop(when + buffer.duration);
+}
+
+document.getElementById('start').onclick = async () => {
+  await ctx.resume();
+  const step = 60 / bpm;
+  let next = ctx.currentTime + 0.05;
+  const schedule = () => {
+    while (next < ctx.currentTime + 0.1) {
+      click(next);
+      next += step;
+    }
+  };
+  schedule();
+  setInterval(schedule, 25);
+};
+</script>

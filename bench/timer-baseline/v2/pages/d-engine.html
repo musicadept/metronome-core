@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>D this engine in an AudioWorklet</title>
+<!-- Copyright 2026 MusicAdept. SPDX-License-Identifier: Apache-2.0 -->
+<!-- D the metronome core: beats are placed by counting samples on the audio thread; the main thread only starts it -->
+<button id="start">start</button>
+<script src="click.js"></script>
+<script>
+const bpm = Number(new URLSearchParams(location.search).get('bpm')) || 120;
+const ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
+const ENGINE = '../../../../examples/web/worklet.js', WASM = '../../../../wasm/metronome.wasm'; // unmodified files of this repository
+
+document.getElementById('start').onclick = async () => {
+  const [wasm] = await Promise.all([fetch(WASM).then((r) => r.arrayBuffer()), ctx.audioWorklet.addModule(ENGINE), ctx.resume()]);
+  const node = new AudioWorkletNode(ctx, 'metronome', {
+    numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { wasm },
+  });
+  node.port.onmessage = ({ data }) => { if (data.type === 'error') throw new Error(data.message); };
+  node.connect(ctx.destination);
+  node.port.postMessage({ type: 'sounds', slots: [{ slot: 0, pcm: clickSamples(ctx.sampleRate) }] });
+  node.port.postMessage({ type: 'start', id: 1, bpm, beats: 4, unit: 4, steps: [0, 1, 2, 3].map((beat) => [beat, 0, 0, 1]) });
+};
+</script>

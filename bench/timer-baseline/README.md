@@ -13,6 +13,10 @@ should be? We compared four ways to write a browser metronome.
 We wrote A, B and C as minimal versions of each method for this comparison. They are
 not taken from any product. You can open the three pages in a browser and listen.
 
+> **Newer and stricter:** [v2](./v2) repeats the comparison with the same sample rate, click
+> and detection for all four methods, and measures D in the background as well. Use its
+> numbers when you compare the methods. This page describes the older records.
+
 ## Read this first: what the archive is and is not
 
 `data/` holds 59 records from 2026-12-22, exactly as they were written. Treat them as

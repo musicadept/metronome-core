@@ -28,7 +28,7 @@ metronome, that shows up as the following problems.
 **It drifts.** The timer most web pages use only takes whole milliseconds.
 At 97 BPM a beat is 618.557 ms, so the timer runs at 618 and every beat comes a little over half
 a millisecond early. We measured this in a browser: after five minutes the
-click was 272 ms early, close to half a beat. At 120 BPM a beat is exactly
+click was about 270 ms early, close to half a beat. At 120 BPM a beat is exactly
 500 ms and the problem disappears. A metronome like this is right at some
 tempos and wrong at others, and the player has little chance of noticing.
 
@@ -58,8 +58,9 @@ We also measured the two usual improvements. A timer that checks the clock
 and corrects itself no longer drifts, but each beat still shakes with the
 interface. Scheduling the next few beats ahead of time is very accurate while
 the machine is idle, but when the interface stalls and the scheduler cannot
-keep up, beats go missing: two or three in five minutes under our test
-conditions.
+keep up, beats arrive late: by up to about 48 ms under our test conditions.
+If the code also schedules the end of each click, a beat that is late enough
+makes no sound at all.
 
 For someone practising, these are not small flaws. A metronome is the ruler
 you measure your own time against. If the ruler speeds up and slows down,
@@ -124,23 +125,25 @@ file our site actually serves and rendered the same 60 configurations for
 eight hours each. Every click landed on the same sample as in the native
 build.
 
-**Side by side with timers.** Same computer, same browser (Chromium 130),
+**Side by side with timers.** Same computer, same browser (Chrome 159),
 97 BPM, five minutes and 485 beats for each method. "Interval error" is the
 maximum beat-interval error: the largest difference between the gap from one
 beat to the next and the ideal gap.
 
 | Method | Machine idle | Interface stalling |
 |---|---|---|
-| Timer | 272 ms early in total after five minutes | Still about 270 ms early in total; interval error up to 130–150 ms |
-| Self-correcting timer | No accumulated drift; interval error up to about 5 ms | Interval error up to 130–145 ms |
-| Scheduling ahead | Interval error up to 0.015 ms | 2–3 of 485 beats missing |
+| Timer | 267–272 ms early in total after five minutes | Still about 270 ms early in total; interval error up to 133–149 ms |
+| Self-correcting timer | No accumulated drift; interval error up to about 5 ms | Interval error up to 128–139 ms |
+| Scheduling ahead | Interval error up to 0.015 ms | No beats missing; interval error up to 33–49 ms |
 | Sample-accurate (this engine) | Interval error up to 0.015 ms | Same as idle, no beats missing |
 
-"Interface stalling" means we blocked the main thread for 80 to 150 ms at a
-time, over and over. The scheduling-ahead run looked 100 ms ahead and used a
-30 ms click; other settings would give other results. The runs also differ
-somewhat in sample rate and click sound. Full conditions and the raw records
-are in [bench/timer-baseline](./bench/timer-baseline).
+"Interface stalling" means we blocked the main thread for 80 to 150 ms about
+once a second. All four methods ran at 48 kHz with the same 30 ms click, three
+to five runs each; ranges are over the runs. The scheduling-ahead run looked
+100 ms ahead; other settings would give other results. A variant of it that
+also schedules the end of each click lost 1 to 3 of the 485 beats. Full
+conditions and the record of every beat are in
+[bench/timer-baseline/v2](./bench/timer-baseline/v2).
 
 **Played out loud and recorded back.** On a MacBook Pro we played the web
 metronome through the speakers at 97 BPM and recorded it with the built-in

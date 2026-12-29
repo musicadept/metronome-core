@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A setInterval</title>
+<!-- Copyright 2026 MusicAdept. SPDX-License-Identifier: Apache-2.0 -->
+<!-- A plain timer: sound starts in each callback, the rhythm depends on setInterval alone -->
+<button id="start">start</button>
+<script src="click.js"></script>
+<script>
+const bpm = Number(new URLSearchParams(location.search).get('bpm')) || 120;
+const ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
+const buffer = clickBuffer(ctx);
+
+function click() { // sounds as soon as possible
+  const source = new AudioBufferSourceNode(ctx, { buffer });
+  source.connect(ctx.destination);
+  source.start();
+}
+
+document.getElementById('start').onclick = async () => {
+  await ctx.resume();
+  click();
+  setInterval(click, 60000 / bpm);
+};
+</script>
